@@ -23,20 +23,27 @@ button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnink);bo
   const music = document.getElementById('music');
   const balloonLayer = document.getElementById('balloonLayer');
   const balloonColors = ['#ff4f91','#ffc83d','#5bc8ff','#a879ff','#55d69e','#ff8057'];
+  let balloonTimer = null;
+  function addBalloon() {
+    const balloon = document.createElement('span');
+    const color = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+    balloon.className = 'balloon';
+    balloon.style.left = (3 + Math.random() * 90) + '%';
+    balloon.style.setProperty('--balloon-color', color);
+    balloon.style.background = color;
+    balloon.style.setProperty('--duration', (6 + Math.random() * 3) + 's');
+    balloon.style.setProperty('--delay', '0s');
+    balloon.style.setProperty('--string-tilt', (Math.random() * 18 - 9) + 'deg');
+    balloon.addEventListener('animationend', () => balloon.remove(), { once: true });
+    balloonLayer.appendChild(balloon);
+  }
   function releaseBalloons() {
-    for (let i = 0; i < 10; i++) {
-      const balloon = document.createElement('span');
-      const color = balloonColors[i % balloonColors.length];
-      balloon.className = 'balloon';
-      balloon.style.left = (4 + Math.random() * 88) + '%';
-      balloon.style.setProperty('--balloon-color', color);
-      balloon.style.background = color;
-      balloon.style.setProperty('--duration', (5 + Math.random() * 3) + 's');
-      balloon.style.setProperty('--delay', (Math.random() * 0.25) + 's');
-      balloon.style.setProperty('--string-tilt', (Math.random() * 18 - 9) + 'deg');
-      balloon.addEventListener('animationend', () => balloon.remove(), { once: true });
-      balloonLayer.appendChild(balloon);
-    }
+    for (let i = 0; i < 28; i++) addBalloon();
+    if (balloonTimer) window.clearInterval(balloonTimer);
+    balloonTimer = window.setInterval(() => {
+      if (!dancing) return;
+      for (let i = 0; i < 4; i++) addBalloon();
+    }, 850);
   }
   let dancing = false;
   let startedAt = 0;
@@ -102,6 +109,10 @@ button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnink);bo
       tryPlayMusic();
     } else {
       dancing = false;
+      if (balloonTimer) {
+        window.clearInterval(balloonTimer);
+        balloonTimer = null;
+      }
       music.pause();
       music.currentTime = 0;
       go.textContent = 'Танцевать';
