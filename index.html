@@ -26,7 +26,7 @@ button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnink);bo
   <div class="launch-card">
     <div class="launch-sparkle">🎉 ✨ 🎂</div>
     <h1 class="launch-title">Праздник скоро начнётся!</h1>
-    <p class="launch-subtitle">Бот станет доступен сегодня в 20:10.<br>До запуска осталось:</p>
+    <p class="launch-subtitle">Бот станет доступен сегодня в 00:00.<br>До запуска осталось:</p>
     <div class="launch-clock" id="launchClock">00:05:00</div>
     <div class="launch-track"><div class="launch-progress" id="launchProgress"></div></div>
     <div class="launch-foot">Совсем скоро здесь начнётся веселье 💖</div>
@@ -39,7 +39,7 @@ button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnink);bo
   const launchClock = document.getElementById('launchClock');
   const launchProgress = document.getElementById('launchProgress');
   const launchDeadlineDate = new Date();
-  launchDeadlineDate.setHours(20, 10, 0, 0);
+  launchDeadlineDate.setHours(24, 0, 0, 0);
   const launchDeadline = launchDeadlineDate.getTime();
   const launchDuration = Math.max(1, launchDeadline - Date.now()) / 1000;
   function updateLaunchCountdown() {
