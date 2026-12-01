@@ -8,11 +8,52 @@
 #ratWrap{z-index:3;height:78%;max-height:80vh;width:auto;max-width:90vw;position:relative;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 95%;will-change:transform;user-select:none}#rat{height:100%;max-height:100%;width:auto;max-width:100%;object-fit:contain;user-select:none}
 audio{display:none}.panel{position:relative;z-index:10;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:center;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));width:100%}
 button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnink);border:0;border-radius:999px;padding:12px 26px}label{display:flex;align-items:center;gap:8px;font-size:15px}input[type=range]{width:140px;accent-color:var(--btn)}select{font:inherit;padding:8px;border-radius:8px;border:2px solid var(--btn);background:transparent;color:var(--ink)}
+
+.launch-screen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 20% 15%,#ffb8d5 0,transparent 34%),radial-gradient(circle at 85% 80%,#ffd978 0,transparent 32%),linear-gradient(145deg,#7b164c,#e0156f 58%,#ff8b67);color:#fff;text-align:center;transition:opacity .6s ease,visibility .6s ease}
+.launch-screen.done{opacity:0;visibility:hidden;pointer-events:none}
+.launch-card{width:min(100%,390px);padding:34px 24px 30px;border:1px solid #ffffff70;border-radius:30px;background:#ffffff20;box-shadow:0 24px 70px #4a0f2e55;backdrop-filter:blur(14px)}
+.launch-sparkle{font-size:38px;margin-bottom:8px;animation:sparkle-float 2s ease-in-out infinite}
+.launch-title{font-size:clamp(25px,7vw,34px);font-weight:900;line-height:1.15;margin:0 0 10px;text-shadow:0 3px 12px #4a0f2e55}
+.launch-subtitle{font-size:15px;line-height:1.5;margin:0 0 24px;color:#fff9}
+.launch-clock{font-variant-numeric:tabular-nums;font-size:clamp(54px,15vw,76px);font-weight:900;letter-spacing:3px;line-height:1.1;text-shadow:0 5px 20px #4a0f2e55}
+.launch-track{height:8px;margin:24px 0 12px;border-radius:99px;background:#ffffff45;overflow:hidden}
+.launch-progress{height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#ffe27a,#fff);transform-origin:left;transition:transform .4s linear}
+.launch-foot{font-size:13px;color:#fffD}
+@keyframes sparkle-float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-7px) rotate(8deg)}}
 </style></head><body><div class="stage"><div class="balloon-layer" id="balloonLayer" aria-hidden="true"></div><div class="birthday-text" id="birthdayText" aria-live="polite">🎉 С ДНЁМ РОЖДЕНИЯ! 🎂</div><div class="floor" id="floor"></div><div id="ratWrap"><img id="rat" src="https://raw.githubusercontent.com/litvinov57alex-bot/dancing-rat-telegram/main/rat.png" alt="Исходная розовая крыса с человеческим лицом"></div></div>
 <div class="panel"><button id="go" aria-pressed="false">Танцевать</button><label>Темп <input id="bpm" type="range" min="70" max="200" value="128"><output id="bpmv">128</output></label><label>Стиль <select id="style"><option value="0">Качалка</option><option value="1">Прыжки</option><option value="2">Твист</option><option value="3">Хаос</option></select></label></div>
+<div class="launch-screen" id="launchScreen" role="status" aria-live="polite">
+  <div class="launch-card">
+    <div class="launch-sparkle">🎉 ✨ 🎂</div>
+    <h1 class="launch-title">Праздник скоро начнётся!</h1>
+    <p class="launch-subtitle">Готовим музыку, танцы и хорошее настроение.<br>До запуска осталось:</p>
+    <div class="launch-clock" id="launchClock">05:00</div>
+    <div class="launch-track"><div class="launch-progress" id="launchProgress"></div></div>
+    <div class="launch-foot">Совсем скоро здесь начнётся веселье 💖</div>
+  </div>
+</div>
 <audio id="music" src="https://raw.githubusercontent.com/litvinov57alex-bot/dancing-rat-telegram/main/irina_allegrova_s_dnjom_rozhdenija-921.mp3" preload="auto"></audio>
 <script>
 (() => {
+  const launchScreen = document.getElementById('launchScreen');
+  const launchClock = document.getElementById('launchClock');
+  const launchProgress = document.getElementById('launchProgress');
+  const launchDuration = 5 * 60;
+  const launchDeadline = Date.now() + launchDuration * 1000;
+  function updateLaunchCountdown() {
+    const remaining = Math.max(0, Math.ceil((launchDeadline - Date.now()) / 1000));
+    const minutes = Math.floor(remaining / 60);
+    const seconds = remaining % 60;
+    launchClock.textContent = String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+    launchProgress.style.transform = 'scaleX(' + (remaining / launchDuration) + ')';
+    if (remaining === 0) {
+      window.clearInterval(launchTimer);
+      launchScreen.classList.add('done');
+      launchScreen.setAttribute('aria-hidden', 'true');
+    }
+  }
+  updateLaunchCountdown();
+  const launchTimer = window.setInterval(updateLaunchCountdown, 250);
   const rat = document.getElementById('rat');
   const ratWrap = document.getElementById('ratWrap');
   const floor = document.getElementById('floor');
