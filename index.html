@@ -73,6 +73,9 @@ button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnink);bo
 
   go.addEventListener('click', () => {
     if (!dancing) {
+      bpm.value = '200';
+      bpmv.textContent = '200';
+      sty.value = '1';
       startedAt = performance.now();
       dancing = true;
       go.textContent = 'Стоп';
