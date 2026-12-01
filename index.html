@@ -67,7 +67,11 @@ button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnink);bo
     window.requestAnimationFrame(animate);
   }
 
-  async function tryPlayMusic() {\n    try { await music.play(); } catch (e) { go.textContent = 'Нажми, чтобы включить'; }\n  }\n\n  go.addEventListener('click', () => {
+  async function tryPlayMusic() {
+    try { await music.play(); } catch (e) { go.textContent = 'Нажми, чтобы включить'; }
+  }
+
+  go.addEventListener('click', () => {
     if (!dancing) {
       startedAt = performance.now();
       dancing = true;
@@ -84,4 +88,14 @@ button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnink);bo
       ratWrap.style.transform = '';
       floor.style.transform = '';
     }
-  });\n\n  // Auto-start on opening the Mini App.\n  startedAt = performance.now();\n  dancing = true;\n  go.textContent = 'Стоп';\n  go.setAttribute('aria-pressed', 'true');\n  window.requestAnimationFrame(animate);\n  tryPlayMusic();\n})();\n</script></body></html>
+  });
+
+  // Auto-start on opening the Mini App.
+  startedAt = performance.now();
+  dancing = true;
+  go.textContent = 'Стоп';
+  go.setAttribute('aria-pressed', 'true');
+  window.requestAnimationFrame(animate);
+  tryPlayMusic();
+})();
+</script></body></html>
