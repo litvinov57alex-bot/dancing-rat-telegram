@@ -38,10 +38,8 @@ button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnink);bo
   const launchScreen = document.getElementById('launchScreen');
   const launchClock = document.getElementById('launchClock');
   const launchProgress = document.getElementById('launchProgress');
-  const launchDeadlineDate = new Date();
-  launchDeadlineDate.setHours(24, 0, 0, 0);
-  const launchDeadline = launchDeadlineDate.getTime();
-  const launchDuration = Math.max(1, launchDeadline - Date.now()) / 1000;
+  const launchDeadline = Date.now();
+  const launchDuration = 1;
   function updateLaunchCountdown() {
     const remaining = Math.max(0, Math.ceil((launchDeadline - Date.now()) / 1000));
     const hours = Math.floor(remaining / 3600);
