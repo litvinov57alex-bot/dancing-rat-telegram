@@ -10,6 +10,7 @@ audio{display:none}.panel{position:relative;z-index:10;display:flex;flex-wrap:wr
 button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnink);border:0;border-radius:999px;padding:12px 26px}label{display:flex;align-items:center;gap:8px;font-size:15px}input[type=range]{width:140px;accent-color:var(--btn)}select{font:inherit;padding:8px;border-radius:8px;border:2px solid var(--btn);background:transparent;color:var(--ink)}
 </style></head><body><div class="stage"><div class="floor" id="floor"></div><div id="ratWrap"><img id="rat" src="https://raw.githubusercontent.com/litvinov57alex-bot/dancing-rat-telegram/main/rat.png" alt="Исходная розовая крыса с человеческим лицом"></div></div>
 <div class="panel"><button id="go" aria-pressed="false">Танцевать</button><label>Темп <input id="bpm" type="range" min="70" max="200" value="128"><output id="bpmv">128</output></label><label>Стиль <select id="style"><option value="0">Качалка</option><option value="1">Прыжки</option><option value="2">Твист</option><option value="3">Хаос</option></select></label></div>
+<audio id="music" src="https://raw.githubusercontent.com/litvinov57alex-bot/dancing-rat-telegram/main/irina_allegrova_s_dnjom_rozhdenija-921.mp3" preload="auto"></audio>
 <script>
 (() => {
   const rat = document.getElementById('rat');
@@ -19,6 +20,7 @@ button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnink);bo
   const bpm = document.getElementById('bpm');
   const bpmv = document.getElementById('bpmv');
   const sty = document.getElementById('style');
+  const music = document.getElementById('music');
   let dancing = false;
   let startedAt = 0;
   const reducedMotion = window.matchMedia
@@ -65,20 +67,21 @@ button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnink);bo
     window.requestAnimationFrame(animate);
   }
 
-  go.addEventListener('click', () => {
+  async function tryPlayMusic() {\n    try { await music.play(); } catch (e) { go.textContent = 'Нажми, чтобы включить'; }\n  }\n\n  go.addEventListener('click', () => {
     if (!dancing) {
       startedAt = performance.now();
       dancing = true;
       go.textContent = 'Стоп';
       go.setAttribute('aria-pressed', 'true');
       window.requestAnimationFrame(animate);
+      tryPlayMusic();
     } else {
       dancing = false;
+      music.pause();
+      music.currentTime = 0;
       go.textContent = 'Танцевать';
       go.setAttribute('aria-pressed', 'false');
       ratWrap.style.transform = '';
       floor.style.transform = '';
     }
-  });
-})();
-</script></body></html>
+  });\n\n  // Auto-start on opening the Mini App.\n  startedAt = performance.now();\n  dancing = true;\n  go.textContent = 'Стоп';\n  go.setAttribute('aria-pressed', 'true');\n  window.requestAnimationFrame(animate);\n  tryPlayMusic();\n})();\n</script></body></html>
