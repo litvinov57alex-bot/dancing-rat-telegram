@@ -27,7 +27,7 @@ button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnink);bo
     <div class="launch-sparkle">🎉 ✨ 🎂</div>
     <h1 class="launch-title">Праздник скоро начнётся!</h1>
     <p class="launch-subtitle">Бот станет доступен сегодня в 20:10.<br>До запуска осталось:</p>
-    <div class="launch-clock" id="launchClock">05:00</div>
+    <div class="launch-clock" id="launchClock">00:05:00</div>
     <div class="launch-track"><div class="launch-progress" id="launchProgress"></div></div>
     <div class="launch-foot">Совсем скоро здесь начнётся веселье 💖</div>
   </div>
@@ -44,9 +44,10 @@ button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnink);bo
   const launchDuration = Math.max(1, launchDeadline - Date.now()) / 1000;
   function updateLaunchCountdown() {
     const remaining = Math.max(0, Math.ceil((launchDeadline - Date.now()) / 1000));
-    const minutes = Math.floor(remaining / 60);
+    const hours = Math.floor(remaining / 3600);
+    const minutes = Math.floor((remaining % 3600) / 60);
     const seconds = remaining % 60;
-    launchClock.textContent = String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+    launchClock.textContent = String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
     launchProgress.style.transform = 'scaleX(' + (remaining / launchDuration) + ')';
     if (remaining === 0) {
       window.clearInterval(launchTimer);
