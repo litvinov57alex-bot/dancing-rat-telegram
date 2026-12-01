@@ -93,12 +93,5 @@ button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnink);bo
     }
   });
 
-  // Auto-start on opening the Mini App.
-  startedAt = performance.now();
-  dancing = true;
-  go.textContent = 'Стоп';
-  go.setAttribute('aria-pressed', 'true');
-  window.requestAnimationFrame(animate);
-  tryPlayMusic();
 })();
 </script></body></html>
