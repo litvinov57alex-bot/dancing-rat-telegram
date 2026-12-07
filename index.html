@@ -32,6 +32,8 @@ button{font:700 17px system-ui,sans-serif;padding:14px 34px;border:0;border-radi
 button:active{transform:scale(.97)}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .paused *{animation-play-state:paused!important}
+.fast .spin,.fast .sway{animation-duration:1.8s}
+.fast .bounce,.fast .tail,.fast .shadow{animation-duration:.23s}
 @media(max-height:600px){.persp{height:68vh;height:68dvh}.stage{gap:4px}button{padding:10px 24px}}
 </style>
 </head>
@@ -58,16 +60,21 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   const button=document.getElementById('dance');
   const music=document.getElementById('music');
   let playing=false;
+  let speedTimer=null;
   async function start(){
-    stage.classList.remove('paused');
+    if(speedTimer) clearTimeout(speedTimer);
+    stage.classList.remove('paused','fast');
     button.textContent='⏹ Остановить';
     button.setAttribute('aria-pressed','true');
     playing=true;
+    speedTimer=setTimeout(()=>{if(playing) stage.classList.add('fast');},1000);
     try{music.currentTime=0;await music.play();}
     catch(error){console.error('Не удалось запустить dynasty.mp3',error);button.textContent='Нажми ещё раз — включить музыку';}
   }
   function stop(){
     playing=false;
+    if(speedTimer){clearTimeout(speedTimer);speedTimer=null;}
+    stage.classList.remove('fast');
     stage.classList.add('paused');
     music.pause();
     music.currentTime=0;
