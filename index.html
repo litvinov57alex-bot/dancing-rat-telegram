@@ -67,7 +67,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
     button.textContent='⏹ Остановить';
     button.setAttribute('aria-pressed','true');
     playing=true;
-    speedTimer=setTimeout(()=>{if(playing) stage.classList.add('fast');},1000);
+    speedTimer=setTimeout(()=>{if(playing) stage.classList.add('fast');},2000);
     try{music.currentTime=0;await music.play();}
     catch(error){console.error('Не удалось запустить dynasty.mp3',error);button.textContent='Нажми ещё раз — включить музыку';}
   }
