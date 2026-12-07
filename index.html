@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff0f7">
 <title>Розовая танцующая крыса</title>
 <style>
-:root{--ink:#68183f;--btn:#e83d91;--btn2:#b92a70}
+:root{--ink:#68183f;--btn:#e83d91}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{font-family:"Trebuchet MS",sans-serif;color:var(--ink);background:linear-gradient(180deg,#fff 0%,#fff0f7 100%);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .stage{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;perspective:900px;position:relative;min-height:0;overflow:hidden}
@@ -29,7 +29,7 @@ button:active{transform:scale(.97)}label{display:flex;align-items:center;gap:8px
 <audio id="music" src="dynasty.mp3" preload="auto"></audio>
 <script>
 (() => {
-  const rat = document.getElementById('rat');
+  let rat = document.getElementById('rat');
   const ratWrap = document.getElementById('ratWrap');
   const floor = document.getElementById('floor');
   const go = document.getElementById('go');
@@ -39,13 +39,30 @@ button:active{transform:scale(.97)}label{display:flex;align-items:center;gap:8px
   const music = document.getElementById('music');
   let dancing = false;
   let startedAt = 0;
+  let fallbackImage = false;
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   music.loop = true;
   rat.loop = true;
 
+  // If the new media files have not been uploaded yet, keep the old page usable.
+  rat.addEventListener('error', () => {
+    if (fallbackImage) return;
+    fallbackImage = true;
+    const img = document.createElement('img');
+    img.id = 'rat'; img.src = 'rat.png'; img.alt = 'Розовая крыса';
+    img.style.cssText = 'height:100%;width:100%;object-fit:contain;pointer-events:none';
+    rat.replaceWith(img); rat = img;
+  });
+  music.addEventListener('error', () => {
+    if (music.dataset.fallback) return;
+    music.dataset.fallback = '1';
+    music.src = 'irina_allegrova_s_dnjom_rozhdenija-921.mp3';
+    music.load();
+  });
+
   function updateTempo(){
     bpmv.textContent = bpm.value;
-    rat.playbackRate = Number(bpm.value) / 128;
+    if (rat.tagName === 'VIDEO') rat.playbackRate = Number(bpm.value) / 128;
   }
   bpm.addEventListener('input', updateTempo);
   updateTempo();
@@ -72,12 +89,14 @@ button:active{transform:scale(.97)}label{display:flex;align-items:center;gap:8px
     bpm.value='200';updateTempo();sty.value='1';
     startedAt=performance.now();dancing=true;
     go.textContent='⏹ Остановить';go.setAttribute('aria-pressed','true');
-    try{rat.currentTime=0;await rat.play();}catch(e){console.warn('Видео не загрузилось:',e);}
+    try{if(rat.tagName==='VIDEO'){rat.currentTime=0;await rat.play();}}catch(e){console.warn('Видео не загрузилось:',e);}
     try{music.currentTime=0;await music.play();}catch(e){go.textContent='Нажми ещё раз для музыки';console.warn('Музыка не загрузилась:',e);}
     requestAnimationFrame(animate);
   }
   function stopDance(){
-    dancing=false;rat.pause();music.pause();music.currentTime=0;rat.currentTime=0;
+    dancing=false;
+    if(rat.tagName==='VIDEO'){rat.pause();rat.currentTime=0;}
+    music.pause();music.currentTime=0;
     go.textContent='🐭 Танцевать';go.setAttribute('aria-pressed','false');
     ratWrap.style.transform='';floor.style.transform='';
   }
