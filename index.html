@@ -6,26 +6,22 @@
 <meta name="theme-color" content="#fff0f7">
 <title>Розовая танцующая крыса</title>
 <style>
-:root{--ink:#68183f;--btn:#e83d91;--btn2:#b92a70}
+:root{--ink:#68183f;--btn:#e83d91}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{font-family:"Trebuchet MS",sans-serif;color:var(--ink);background:linear-gradient(180deg,#fff 0%,#fff0f7 100%);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .stage{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;perspective:900px;position:relative;min-height:0;overflow:hidden}
-.floor{position:absolute;bottom:2%;z-index:1;width:42vmin;height:5vmin;border-radius:50%;background:#0002;filter:blur(7px);transition:transform .1s}
+.floor{position:absolute;bottom:2%;z-index:1;width:42vmin;height:5vmin;border-radius:50%;background:#0002;filter:blur(7px)}
 #ratWrap{z-index:3;height:82%;max-height:82vh;width:min(88vw,72vh);position:relative;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 95%;will-change:transform;user-select:none}
 #rat{height:100%;width:100%;object-fit:contain;user-select:none;pointer-events:none}
-.panel{position:relative;z-index:10;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:center;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));width:100%;background:#ffffffc9;backdrop-filter:blur(10px)}
-button{font:inherit;font-weight:800;background:var(--btn);color:#fff;border:0;border-radius:999px;padding:14px 30px;min-width:160px;box-shadow:0 6px 18px #e83d9140}
-button:active{transform:scale(.97)}label{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}input[type=range]{width:140px;accent-color:var(--btn)}select{font:inherit;padding:8px;border-radius:10px;border:2px solid var(--btn);background:#fff;color:var(--ink)}
+.panel{position:relative;z-index:10;display:flex;align-items:center;justify-content:center;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));width:100%;background:#ffffffc9;backdrop-filter:blur(10px)}
+button{font:inherit;font-weight:800;background:var(--btn);color:#fff;border:0;border-radius:999px;padding:14px 34px;min-width:190px;box-shadow:0 6px 18px #e83d9140;cursor:pointer}
+button:active{transform:scale(.97)}
 @media(max-height:560px){#ratWrap{height:72%}.panel{padding-top:8px;padding-bottom:8px}}
 </style>
 </head>
 <body>
 <div class="stage"><div class="floor" id="floor"></div><div id="ratWrap"><video id="rat" src="rat-dance.mp4" poster="rat.png" muted playsinline loop preload="auto" aria-label="Розовая крыса танцует"></video></div></div>
-<div class="panel">
-  <button id="go" aria-pressed="false">🐭 Танцевать</button>
-  <label>Темп <input id="bpm" type="range" min="70" max="200" value="200"><output id="bpmv">200</output></label>
-  <label>Стиль <select id="style"><option value="0">Качалка</option><option value="1" selected>Прыжки</option><option value="2">Твист</option><option value="3">Хаос</option></select></label>
-</div>
+<div class="panel"><button id="go" aria-pressed="false">🐭 Танцевать</button></div>
 <audio id="music" src="dynasty.mp3" preload="auto"></audio>
 <script>
 (() => {
@@ -33,47 +29,36 @@ button:active{transform:scale(.97)}label{display:flex;align-items:center;gap:8px
   const ratWrap = document.getElementById('ratWrap');
   const floor = document.getElementById('floor');
   const go = document.getElementById('go');
-  const bpm = document.getElementById('bpm');
-  const bpmv = document.getElementById('bpmv');
-  const sty = document.getElementById('style');
   const music = document.getElementById('music');
   let dancing = false;
   let startedAt = 0;
+  const bpm = 200;
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   music.loop = true;
   rat.loop = true;
-
-  function updateTempo(){
-    bpmv.textContent = bpm.value;
-    rat.playbackRate = Number(bpm.value) / 128;
-  }
-  bpm.addEventListener('input', updateTempo);
-  updateTempo();
+  rat.playbackRate = bpm / 128;
 
   function animate(){
     if(!dancing) return;
-    const period = 60 / Number(bpm.value || 128);
+    const period = 60 / bpm;
     const p = (performance.now() - startedAt) / 1000 / period;
     const phase = p * Math.PI * 2;
-    const style = Number(sty.value);
     const k = reducedMotion ? .25 : 1;
-    let x=0,y=0,rotation=0,sx=1,sy=1,ry=0;
     const hit = Math.pow(Math.abs(Math.sin(p*Math.PI)),3);
-    if(style===0){rotation=Math.sin(phase/2)*10*k;x=Math.sin(phase/2)*4*k;sy=1+hit*.03*k;sx=1-hit*.02*k;}
-    else if(style===1){y=-hit*12*k;sy=1+hit*.05*k;sx=1-hit*.035*k;rotation=Math.sin(phase/2)*4*k;}
-    else if(style===2){ry=Math.sin(phase/2)*35*k;rotation=Math.sin(phase)*5*k;y=-hit*4*k;}
-    else{rotation=Math.sin(phase*1.5)*14*k;x=Math.sin(phase/2)*8*k;y=-Math.abs(Math.sin(phase*.75))*10*k;ry=Math.sin(phase/3)*25*k;sx=1+Math.sin(phase*2)*.04*k;sy=1-Math.sin(phase*2)*.04*k;}
-    ratWrap.style.transform=`translate(${x}vmin,${y}vmin) rotate(${rotation}deg) rotateY(${ry}deg) scale(${sx},${sy})`;
-    floor.style.transform=`translateX(${x}vmin) scale(${1-y*.01})`;
+    const y = -hit*12*k;
+    const sx = 1-hit*.035*k;
+    const sy = 1+hit*.05*k;
+    const rotation = Math.sin(phase/2)*4*k;
+    ratWrap.style.transform = `translate(0,${y}vmin) rotate(${rotation}deg) scale(${sx},${sy})`;
+    floor.style.transform = `scale(${1-y*.01})`;
     requestAnimationFrame(animate);
   }
 
   async function startDance(){
-    bpm.value='200';updateTempo();sty.value='1';
     startedAt=performance.now();dancing=true;
     go.textContent='⏹ Остановить';go.setAttribute('aria-pressed','true');
     try{rat.currentTime=0;await rat.play();}catch(e){console.warn('Видео не загрузилось:',e);}
-    try{music.currentTime=0;await music.play();}catch(e){go.textContent='Нажми ещё раз для музыки';console.warn('Музыка не загрузилась:',e);}
+    try{music.currentTime=0;await music.play();}catch(e){console.warn('Музыка не загрузилась:',e);}
     requestAnimationFrame(animate);
   }
   function stopDance(){
